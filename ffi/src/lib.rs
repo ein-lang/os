@@ -1,5 +1,7 @@
+mod argument_area;
 mod result;
 
+use argument_area::ArgumentArea;
 use result::FfiResult;
 use std::alloc::Layout;
 use std::fs::File;
@@ -15,6 +17,7 @@ extern "C" {
         stack: *mut ffi::cps::Stack,
         continuation: extern "C" fn(*mut ffi::cps::Stack, f64) -> ffi::cps::Result,
         argument: ffi::None,
+        argument_area: ArgumentArea,
     ) -> ffi::cps::Result;
 }
 
@@ -72,7 +75,7 @@ pub extern "C" fn _ein_free(pointer: *mut u8) {
 pub extern "C" fn main() -> c_int {
     let mut stack = ffi::cps::Stack::new(INITIAL_STACK_CAPACITY);
 
-    unsafe { _ein_os_main(&mut stack, exit, ffi::None::new()) };
+    unsafe { _ein_os_main(&mut stack, exit, ffi::None::new(), Default::default()) };
 
     unreachable!()
 }
